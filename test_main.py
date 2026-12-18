@@ -6,7 +6,7 @@ import threading
 import time
 import unittest
 from datetime import datetime, timedelta
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import cv2
 import numpy as np
@@ -22,14 +22,15 @@ class CameraConfigTests(unittest.TestCase):
             "camera_3": {"cam_index": 2}, "camera_1": {"cam_index": 0},
             "until_duration": "17:11:2026 07:00:00", "every_time": "1 minutes",
             "output_directory": "output", "log_directory": "logs",
-            "error_directory": "errors", "name_format": "camera_{camera_index}_{timestamp}.avi",
+            "error_directory": "errors", "name_format": "camera_{camera_index}_{timestamp}",
+            "format": "jpg",
         }
         with tempfile.TemporaryDirectory() as directory:
             path = os.path.join(directory, "config.json")
             with open(path, "w", encoding="utf-8") as file:
                 json.dump(config, file)
             with patch.object(main, "APP_DIR", directory):
-                cameras, until, interval, name_format, directories, resolution = main.load_camera_config(path)
+                cameras, until, interval, name_format, directories, resolution, image_format = main.load_camera_config(path)
             self.assertEqual([index for index, _ in cameras], [1, 3])
             self.assertEqual([camera["cam_index"] for _, camera in cameras], [0, 2])
             self.assertEqual(until, datetime(2026, 11, 17, 7))
@@ -37,6 +38,7 @@ class CameraConfigTests(unittest.TestCase):
             self.assertEqual(directories["output_directory"], os.path.join(directory, "output"))
             self.assertEqual(name_format, config["name_format"])
             self.assertIsNone(resolution)
+            self.assertEqual(image_format, "jpg")
             config["every_time"] = "0 minutes"
             with open(path, "w", encoding="utf-8") as file:
                 json.dump(config, file)
@@ -49,6 +51,7 @@ class CameraConfigTests(unittest.TestCase):
             "until_duration": "17:11:2026 07:00:00", "every_time": "1 minutes",
             "output_directory": "output", "log_directory": "logs",
             "error_directory": "errors", "name_format": "camera_{camera_index}_{timestamp}",
+            "format": "jpg",
         }
         with tempfile.TemporaryDirectory() as directory:
             path = os.path.join(directory, "config.json")
@@ -59,7 +62,7 @@ class CameraConfigTests(unittest.TestCase):
                     with open(path, "w", encoding="utf-8") as file:
                         json.dump(config, file)
                     if value == [1920, 1080]:
-                        self.assertEqual(main.load_camera_config(path)[-1], (1920, 1080))
+                        self.assertEqual(main.load_camera_config(path)[5], (1920, 1080))
                     else:
                         with self.assertRaisesRegex(ValueError, "resolution"):
                             main.load_camera_config(path)
@@ -70,6 +73,7 @@ class CameraConfigTests(unittest.TestCase):
             "until_duration": "17:11:2026 07:00:00", "every_time": "1 minutes",
             "output_directory": "output", "log_directory": "logs",
             "error_directory": "errors", "name_format": "camera_{camera_index}_{timestamp}",
+            "format": "jpg",
         }
         with tempfile.TemporaryDirectory() as directory:
             path = os.path.join(directory, "config.json")
@@ -86,6 +90,28 @@ class CameraConfigTests(unittest.TestCase):
                 json.dump(config, file)
             with self.assertRaisesRegex(ValueError, "sudah digunakan"):
                 main.load_camera_config(path)
+
+    def test_image_format_and_seconds_interval(self):
+        config = {
+            "camera_1": {"cam_index": 0},
+            "until_duration": "17:11:2026 07:00:00", "every_time": "5 seconds",
+            "output_directory": "output", "log_directory": "logs",
+            "error_directory": "errors", "name_format": "camera_{camera_index}_{timestamp}",
+            "format": "PNG",
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "config.json")
+            with open(path, "w", encoding="utf-8") as file:
+                json.dump(config, file)
+            result = main.load_camera_config(path)
+            self.assertEqual(result[2], 5)
+            self.assertEqual(result[-1], "png")
+            for value in ("avi", "", None):
+                config["format"] = value
+                with open(path, "w", encoding="utf-8") as file:
+                    json.dump(config, file)
+                with self.assertRaisesRegex(ValueError, "format"):
+                    main.load_camera_config(path)
 
     def test_license_config_is_relative_to_application(self):
         validator = main.LicenseValidator("licenses/license.lic")
@@ -111,7 +137,7 @@ class CameraConfigTests(unittest.TestCase):
 
 
 class RecordingTests(unittest.TestCase):
-    def test_other_camera_keeps_recording_when_camera_disconnects(self):
+    def test_other_camera_keeps_saving_when_camera_disconnects(self):
         os.environ["QT_QPA_PLATFORM"] = "offscreen"
         app = QApplication.instance() or QApplication([])
         recording_started = threading.Event()
@@ -147,9 +173,9 @@ class RecordingTests(unittest.TestCase):
             def release(self):
                 pass
 
-        def save_frame(worker, frame, fps, now, clock):
-            original_save_frame(worker, frame, fps, now, clock)
-            if worker.index == 2 and worker.writer is not None:
+        def save_frame(worker, frame, now, clock):
+            original_save_frame(worker, frame, now, clock)
+            if worker.index == 2:
                 recording_started.set()
                 if disconnected.is_set():
                     later_frames.append(1)
@@ -161,7 +187,7 @@ class RecordingTests(unittest.TestCase):
                 window = main.RecordingVideoApps(
                     [(1, {"cam_index": 0}), (2, {"cam_index": 1}),
                      (3, {"cam_index": 2})],
-                    datetime.now() + timedelta(minutes=5), 60,
+                    datetime.now() + timedelta(minutes=5), 0.02,
                     "camera_{camera_index}_{timestamp}", {"output_directory": directory},
                     logging.getLogger("test"),
                 )
@@ -188,42 +214,49 @@ class RecordingTests(unittest.TestCase):
             files = os.listdir(directory)
             self.assertEqual(len([name for name in files if name.startswith("camera_1_")]), 1)
             connected_files = [name for name in files if name.startswith("camera_2_")]
-            self.assertEqual(len(connected_files), 1)
-            capture = cv2.VideoCapture(os.path.join(directory, connected_files[0]))
-            try:
-                self.assertTrue(capture.isOpened())
-                self.assertGreaterEqual(int(capture.get(cv2.CAP_PROP_FRAME_COUNT)), 6)
-                self.assertTrue(capture.read()[0])
-            finally:
-                capture.release()
+            self.assertGreaterEqual(len(connected_files), 2)
+            self.assertTrue(all(name.endswith(".jpg") for name in connected_files))
 
-    def test_rotates_real_avi_and_stops_at_deadline(self):
+    def test_saves_configured_format_at_interval_and_stops_at_deadline(self):
         start = datetime(2026, 11, 17, 6, 58)
         until = start + timedelta(seconds=120)
         frame = np.zeros((24, 32, 3), dtype=np.uint8)
         with tempfile.TemporaryDirectory() as directory:
+            config = {
+                "camera_1": {"cam_index": 0},
+                "until_duration": "17:11:2026 07:00:00", "every_time": "1 minutes",
+                "output_directory": "output", "log_directory": "logs",
+                "error_directory": "errors", "name_format": "camera_{camera_index}_{timestamp}",
+                "format": "png",
+            }
+            path = os.path.join(directory, "config.json")
+            with open(path, "w", encoding="utf-8") as file:
+                json.dump(config, file)
+            _, until, interval, name_format, _, _, image_format = main.load_camera_config(path)
             worker = main.CameraWorker(
-                1, {}, until, 60, "camera_{camera_index}_{timestamp}.avi",
-                directory, logging.getLogger("test"),
+                1, {}, until, interval, name_format,
+                directory, logging.getLogger("test"), image_format=image_format,
             )
-            worker.save_frame(frame, 10, start, 0)
-            worker.save_frame(frame, 10, start + timedelta(seconds=59), 59)
-            worker.save_frame(frame, 10, start + timedelta(seconds=60), 60)
-            worker.save_frame(frame, 10, until, 120)
-            worker.save_frame(frame, 10, until + timedelta(seconds=1), 121)
+            worker.save_frame(frame, start, 0)
+            worker.save_frame(frame, start + timedelta(seconds=59), 59)
+            worker.save_frame(frame, start + timedelta(seconds=60), 60)
+            worker.save_frame(frame, until, 120)
+            worker.save_frame(frame, until + timedelta(seconds=1), 121)
             self.assertTrue(worker.recording_ended)
-            self.assertIsNone(worker.writer)
-            files = sorted(os.listdir(directory))
+            files = sorted(name for name in os.listdir(directory) if name.endswith(".png"))
             self.assertEqual(len(files), 2)
-            self.assertTrue(all(name.endswith(".avi") and not name.endswith(".avi.avi") for name in files))
-            for name, count in zip(files, (2, 1)):
-                capture = cv2.VideoCapture(os.path.join(directory, name))
-                self.assertTrue(capture.isOpened())
-                self.assertEqual(int(capture.get(cv2.CAP_PROP_FRAME_COUNT)), count)
-                self.assertTrue(capture.read()[0])
-                capture.release()
+            for name in files:
+                self.assertTrue(name.endswith(".png"))
+                with open(os.path.join(directory, name), "rb") as file:
+                    data = file.read()
+                self.assertTrue(data.startswith(b"\x89PNG\r\n\x1a\n"))
+                self.assertEqual(cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR).shape, frame.shape)
+            worker.next_save = 0
+            worker.report_error = Mock()
+            worker.save_frame(frame, start, 121)
+            worker.report_error.assert_called_once()
 
-    def test_window_streams_and_records_after_reconnection(self):
+    def test_window_streams_and_saves_after_reconnection(self):
         os.environ["QT_QPA_PLATFORM"] = "offscreen"
         app = QApplication.instance() or QApplication([])
         camera = {"cam_index": 2}
@@ -278,12 +311,10 @@ class RecordingTests(unittest.TestCase):
             self.assertFalse(window.workers[0].isRunning())
             files = os.listdir(directory)
             self.assertEqual(len(files), 1)
-            capture = cv2.VideoCapture(os.path.join(directory, files[0]))
-            self.assertTrue(capture.isOpened())
-            ok, frame = capture.read()
-            self.assertTrue(ok)
+            with open(os.path.join(directory, files[0]), "rb") as file:
+                frame = cv2.imdecode(np.frombuffer(file.read(), np.uint8), cv2.IMREAD_COLOR)
+            self.assertIsNotNone(frame)
             self.assertEqual((frame.shape[1], frame.shape[0]), (1920, 1080))
-            capture.release()
 
 
 if __name__ == "__main__":

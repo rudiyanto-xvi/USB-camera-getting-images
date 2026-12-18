@@ -38,9 +38,15 @@ def load_camera_config(config_path):
     except (KeyError, TypeError, ValueError) as error:
         raise ValueError("until_duration harus berformat DD:MM:YYYY HH:MM:SS.") from error
     interval = config.get("every_time")
-    match = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s+minutes?\s*", interval, re.IGNORECASE) if isinstance(interval, str) else None
-    if not match or not math.isfinite(float(match.group(1)) * 60) or float(match.group(1)) <= 0:
-        raise ValueError("every_time harus berupa interval positif, misalnya '60 minutes'.")
+    match = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s+(seconds?|minutes?)\s*", interval, re.IGNORECASE) if isinstance(interval, str) else None
+    seconds = float(match.group(1)) * (60 if match.group(2).lower().startswith("minute") else 1) if match else 0
+    if not math.isfinite(seconds) or seconds <= 0:
+        raise ValueError("every_time harus berupa interval positif, misalnya '5 seconds' atau '60 minutes'.")
+
+    image_format = config.get("format")
+    if not isinstance(image_format, str) or image_format.lower() not in ("jpg", "jpeg", "png", "bmp", "webp"):
+        raise ValueError("format harus berupa jpg, jpeg, png, bmp, atau webp.")
+    image_format = image_format.lower()
 
     name_format = config.get("name_format")
     if not isinstance(name_format, str) or not name_format:
@@ -74,7 +80,7 @@ def load_camera_config(config_path):
                        for value in resolution)):
             raise ValueError("resolution harus berisi [lebar, tinggi] berupa bilangan bulat positif dan genap.")
         resolution = tuple(resolution)
-    return cameras, until, float(match.group(1)) * 60, name_format, directories, resolution
+    return cameras, until, seconds, name_format, directories, resolution, image_format
 
 
 def create_logger(directories):
@@ -102,7 +108,7 @@ class CameraWorker(QThread):
     frame_ready = pyqtSignal(int, QImage)
     status_changed = pyqtSignal(int, str)
 
-    def __init__(self, index, camera, until, interval, name_format, output_dir, logger, resolution=None):
+    def __init__(self, index, camera, until, interval, name_format, output_dir, logger, resolution=None, image_format="jpg"):
         super().__init__()
         self.index = index
         self.camera = camera
@@ -112,80 +118,49 @@ class CameraWorker(QThread):
         self.output_dir = output_dir
         self.logger = logger
         self.resolution = resolution
-        self.writer = None
-        self.segment_started = None
-        self.frame_size = None
+        self.image_format = image_format
         self.recording_ended = False
-        self.next_writer_attempt = 0
+        self.next_save = 0
 
     def report_error(self, message):
         self.logger.error("Camera %s: %s", self.index, message)
         self.status_changed.emit(self.index, message)
 
-    def close_writer(self):
-        if self.writer is not None:
-            self.writer.release()
-            self.writer = None
-            self.logger.info("Camera %s: file video ditutup.", self.index)
-        self.segment_started = None
-        self.frame_size = None
-
-    def save_frame(self, frame, fps, now, clock):
+    def save_frame(self, frame, now, clock):
         if now >= self.until:
-            self.close_writer()
             if not self.recording_ended:
                 self.recording_ended = True
-                self.logger.info("Camera %s: batas akhir perekaman tercapai.", self.index)
+                self.logger.info("Camera %s: batas akhir penyimpanan gambar tercapai.", self.index)
             return
-
-        size = (frame.shape[1], frame.shape[0])
-        if self.writer is not None and (
-            clock - self.segment_started >= self.interval or size != self.frame_size
-        ):
-            self.close_writer()
-        if self.writer is None:
-            if clock < self.next_writer_attempt:
-                return
-            timestamp = now.strftime("%Y%m%d_%H%M%S_%f")
-            filename = self.name_format.format(camera_index=self.index, timestamp=timestamp)
-            if not filename.lower().endswith(".avi"):
-                filename += ".avi"
-            path = os.path.join(self.output_dir, filename)
-            if os.path.exists(path):
-                self.next_writer_attempt = clock + 1
-                self.report_error("Nama file video sudah ada; perekaman akan dicoba kembali.")
-                return
-            try:
-                writer = cv2.VideoWriter(path, cv2.VideoWriter_fourcc(*"MJPG"), fps, size)
-            except cv2.error:
-                self.next_writer_attempt = clock + 5
-                self.report_error("Tidak dapat membuat file video AVI; periksa direktori dan codec MJPG.")
-                return
-            if not writer.isOpened():
-                writer.release()
-                self.next_writer_attempt = clock + 5
-                self.report_error("Tidak dapat membuat file video AVI; periksa direktori dan codec MJPG.")
-                return
-            self.writer = writer
-            self.segment_started = clock
-            self.frame_size = size
-            self.logger.info("Camera %s: mulai merekam %s", self.index, path)
+        if clock < self.next_save:
+            return
+        self.next_save = clock + self.interval
+        timestamp = now.strftime("%Y%m%d_%H%M%S_%f")
+        filename = self.name_format.format(camera_index=self.index, timestamp=timestamp)
+        extension = "." + self.image_format
+        if not filename.lower().endswith(extension):
+            filename += extension
+        path = os.path.join(self.output_dir, filename)
         try:
-            self.writer.write(frame)
-        except cv2.error:
-            self.close_writer()
-            self.next_writer_attempt = clock + 5
-            self.report_error("Gagal menulis frame video; perekaman akan dicoba kembali.")
+            encoded, image = cv2.imencode(extension, frame)
+            if not encoded:
+                self.report_error("Gagal mengodekan gambar.")
+                return
+            with open(path, "xb") as file:
+                file.write(image.tobytes())
+        except (cv2.error, OSError) as error:
+            self.report_error(f"Gagal menyimpan gambar {path}: {error}")
+            return
+        self.logger.info("Camera %s: gambar disimpan di %s", self.index, path)
 
     def run(self):
         capture = None
         try:
             while not self.isInterruptionRequested():
                 if datetime.now() >= self.until:
-                    self.close_writer()
                     if not self.recording_ended:
                         self.recording_ended = True
-                        self.logger.info("Camera %s: batas akhir perekaman tercapai.", self.index)
+                        self.logger.info("Camera %s: batas akhir penyimpanan gambar tercapai.", self.index)
                 self.status_changed.emit(self.index, "Menghubungkan...")
                 try:
                     capture = cv2.VideoCapture(self.camera["cam_index"])
@@ -199,11 +174,7 @@ class CameraWorker(QThread):
                     self.report_error("Tidak dapat membuka kamera USB; mencoba kembali.")
                     self.pause_before_retry()
                     continue
-                fps = capture.get(cv2.CAP_PROP_FPS)
-                if not math.isfinite(fps) or not 0 < fps <= 120:
-                    fps = 25.0
-                    self.logger.warning("Camera %s: FPS tidak tersedia; menggunakan 25 FPS.", self.index)
-                self.logger.info("Camera %s: kamera USB terhubung (%.2f FPS).", self.index, fps)
+                self.logger.info("Camera %s: kamera USB terhubung.", self.index)
                 self.status_changed.emit(self.index, "Streaming")
                 last_display = 0
                 while not self.isInterruptionRequested():
@@ -218,14 +189,13 @@ class CameraWorker(QThread):
                     if self.resolution is not None and (frame.shape[1], frame.shape[0]) != self.resolution:
                         frame = cv2.resize(frame, self.resolution)
                     clock = time.monotonic()
-                    self.save_frame(frame, fps, datetime.now(), clock)
+                    self.save_frame(frame, datetime.now(), clock)
                     if clock - last_display >= 0.1:
                         rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
                         height, width, _ = rgb.shape
                         image = QImage(rgb.data, width, height, rgb.strides[0], QImage.Format_RGB888).copy()
                         self.frame_ready.emit(self.index, image)
                         last_display = clock
-                self.close_writer()
                 capture.release()
                 capture = None
                 if not self.isInterruptionRequested():
@@ -233,7 +203,6 @@ class CameraWorker(QThread):
         except (cv2.error, OSError, ValueError) as error:
             self.report_error(f"Kesalahan pemrosesan video: {type(error).__name__}.")
         finally:
-            self.close_writer()
             if capture is not None:
                 capture.release()
             self.logger.info("Camera %s: worker berhenti.", self.index)
@@ -246,7 +215,7 @@ class CameraWorker(QThread):
 
 
 class RecordingVideoApps(QMainWindow):
-    def __init__(self, cameras, until, interval, name_format, directories, logger, resolution=None):
+    def __init__(self, cameras, until, interval, name_format, directories, logger, resolution=None, image_format="jpg"):
         super().__init__()
         self.setWindowTitle("Data Acquisition Application - USB Camera")
         self.resize(1920, 1080)
@@ -267,7 +236,7 @@ class RecordingVideoApps(QMainWindow):
             layout.addWidget(group, position // columns, position % columns)
             self.labels[index] = label
             worker = CameraWorker(index, camera, until, interval, name_format,
-                                  directories["output_directory"], logger, resolution)
+                                  directories["output_directory"], logger, resolution, image_format)
             worker.frame_ready.connect(self.update_frame)
             worker.status_changed.connect(self.update_status)
             self.workers.append(worker)
@@ -298,18 +267,18 @@ if __name__ == "__main__":
     validator = LicenseValidator("licenses/license.lic")
     try:
         validator.validate()
-        cameras, until, interval, name_format, directories, resolution = load_camera_config(
+        cameras, until, interval, name_format, directories, resolution, image_format = load_camera_config(
             os.path.join(APP_DIR, "config", "config_camera.json")
         )
         if datetime.now() >= until:
             QMessageBox.warning(
                 None,
-                "Perekaman tidak aktif",
-                "until_duration sudah lewat. Kamera tetap ditampilkan, tetapi video tidak direkam. "
-                "Perbarui until_duration di konfigurasi untuk mengaktifkan perekaman.",
+                "Penyimpanan tidak aktif",
+                "until_duration sudah lewat. Kamera tetap ditampilkan, tetapi gambar tidak disimpan. "
+                "Perbarui until_duration di konfigurasi untuk mengaktifkan penyimpanan.",
             )
         logger = create_logger(directories)
-        window = RecordingVideoApps(cameras, until, interval, name_format, directories, logger, resolution)
+        window = RecordingVideoApps(cameras, until, interval, name_format, directories, logger, resolution, image_format)
     except (LicenseExpiredError, FileNotFoundError, ValueError, OSError) as error:
         QMessageBox.critical(
             None,

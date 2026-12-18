@@ -132,3 +132,13 @@
 2026-11-17 08:41:50,735 INFO Camera 6: worker berhenti.
 2026-11-17 08:41:50,735 INFO Camera 2: worker berhenti.
 2026-11-17 08:41:51,233 INFO Camera 1: worker berhenti.
+2026-12-18 14:25:57,958 INFO Camera 1: kamera USB terhubung (30.00 FPS).
+2026-12-18 14:25:58,315 INFO Camera 1: mulai merekam D:\Rudi\Data Acquisition Application\USB camera getting images\output\camera_1_20261218_142558_282027.avi
+2026-12-18 14:26:14,553 INFO Camera 1: file video ditutup.
+2026-12-18 14:26:14,944 INFO Camera 1: worker berhenti.
+2026-12-18 14:31:08,780 INFO Camera 1: kamera USB terhubung.
+2026-12-18 14:31:09,108 INFO Camera 1: gambar disimpan di D:\Rudi\Data Acquisition Application\USB camera getting images\output\camera_1_20261218_143109_107220.jpg
+2026-12-18 14:31:14,099 INFO Camera 1: gambar disimpan di D:\Rudi\Data Acquisition Application\USB camera getting images\output\camera_1_20261218_143114_098484.jpg
+2026-12-18 14:31:19,104 INFO Camera 1: gambar disimpan di D:\Rudi\Data Acquisition Application\USB camera getting images\output\camera_1_20261218_143119_102292.jpg
+2026-12-18 14:31:24,128 INFO Camera 1: gambar disimpan di D:\Rudi\Data Acquisition Application\USB camera getting images\output\camera_1_20261218_143124_126974.jpg
+2026-12-18 14:31:29,133 INFO Camera 1: worker berhenti.

@@ -1,4 +1,4 @@
-# USB camera recording
+# USB camera image capture
 
 Run `python main.py` with OpenCV, PyQt5 and cryptography installed. The license
 is checked before the camera window opens. Configuration is read relative to
@@ -28,27 +28,25 @@ Edit `config/config_camera.json`:
   include built-in webcams and can change when devices are connected or
   disconnected. Cameras not found are retried automatically.
 - `until_duration`: local end date and time in `DD:MM:YYYY HH:MM:SS` format.
-  Recording stops at this time; live streams continue until the window closes.
+  Saving stops at this time; live streams continue until the window closes.
   If the date is already past, a warning is shown and only live streams are
   displayed.
-- `every_time`: recording segment length, for example `60 minutes`. A
-  disconnect or resolution change also closes that camera's current segment;
-  other connected cameras continue recording independently.
+- `every_time`: image capture interval, for example `5 seconds` or `60 minutes`.
+  Other connected cameras continue saving independently if a camera disconnects.
+- `format`: image format, one of `jpg`, `jpeg`, `png`, `bmp`, or `webp`.
 - `resolution`: output `[width, height]` in pixels, for example `[1920, 1080]`.
-  Both values must be positive even integers to prevent the AVI encoder from
-  truncating dimensions. Frames are resized for the recording and live preview;
+  Both values must be positive even integers. Frames are resized for the saved
+  images and live preview;
   this does not change the camera's source resolution. A different aspect
   ratio stretches the image. Omit the field to retain the source resolution.
 - `output_directory`, `log_directory`, and `error_directory` may be absolute
   paths or paths relative to the application directory. They are created if
   missing.
 - `name_format` must include `{camera_index}` and `{timestamp}`. The timestamp
-  is the segment start time with microsecond precision. `.avi` is added if
-  omitted.
+  is the capture time with microsecond precision. The configured image
+  extension is added if omitted.
 
-AVI files use the MJPG codec. The camera-reported FPS is used, or 25 FPS if
-unavailable; variable-frame-rate or interrupted streams may therefore not
-replay at exactly real-time speed. Messages are written to `camera.logs` in the
+Messages are written to `camera.logs` in the
 log directory, and errors are also written to `error.logs` in the error
 directory. A disconnected camera is retried automatically.
 "# USB-camera-getting-images" 
