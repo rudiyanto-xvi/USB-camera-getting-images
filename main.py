@@ -219,7 +219,7 @@ class RecordingVideoApps(QMainWindow):
         super().__init__()
         self.setWindowTitle("Data Acquisition Application - USB Camera")
         self.resize(1920, 1080)
-        self.setWindowIcon(QIcon(os.path.join(APP_DIR, "assets", "logo_adaptive.ico")))
+        self.setWindowIcon(QIcon(os.path.join(APP_DIR, "assets", "icon.ico")))
         self.labels = {}
         self.workers = []
         layout = QGridLayout()
