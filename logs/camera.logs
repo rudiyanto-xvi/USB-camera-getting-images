@@ -1,0 +1,134 @@
+2026-11-16 23:08:50,392 ERROR Camera 3: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:08:55,410 ERROR Camera 7: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:09:00,435 ERROR Camera 4: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:09:00,653 INFO Camera 7: worker berhenti.
+2026-11-16 23:09:00,653 INFO Camera 4: worker berhenti.
+2026-11-16 23:09:05,459 ERROR Camera 8: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:09:05,460 INFO Camera 8: worker berhenti.
+2026-11-16 23:09:10,479 ERROR Camera 2: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:09:10,481 INFO Camera 2: worker berhenti.
+2026-11-16 23:09:15,525 ERROR Camera 5: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:09:15,533 INFO Camera 5: worker berhenti.
+2026-11-16 23:09:20,550 ERROR Camera 6: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:09:20,551 INFO Camera 6: worker berhenti.
+2026-11-16 23:09:25,587 ERROR Camera 3: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:09:25,589 INFO Camera 3: worker berhenti.
+2026-11-16 23:09:30,603 ERROR Camera 1: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:09:30,610 INFO Camera 1: worker berhenti.
+2026-11-16 23:16:45,643 ERROR Camera 4: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:16:50,666 ERROR Camera 5: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:16:55,695 ERROR Camera 1: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:17:00,715 ERROR Camera 2: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:17:05,747 ERROR Camera 6: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:17:10,776 ERROR Camera 3: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:17:15,800 ERROR Camera 4: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:17:20,830 ERROR Camera 5: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:17:25,860 ERROR Camera 1: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:17:30,889 ERROR Camera 2: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:17:35,916 ERROR Camera 6: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:17:40,941 ERROR Camera 3: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:17:45,973 ERROR Camera 4: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:17:51,001 ERROR Camera 5: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:17:56,045 ERROR Camera 1: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:18:01,073 ERROR Camera 2: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:18:06,105 ERROR Camera 6: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:18:11,136 ERROR Camera 3: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:18:16,170 ERROR Camera 4: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:18:21,213 ERROR Camera 5: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:18:26,244 ERROR Camera 1: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:18:29,523 INFO Camera 1: worker berhenti.
+2026-11-16 23:18:31,271 ERROR Camera 2: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:18:31,273 INFO Camera 2: worker berhenti.
+2026-11-16 23:18:36,293 ERROR Camera 6: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:18:36,294 INFO Camera 6: worker berhenti.
+2026-11-16 23:18:41,317 ERROR Camera 3: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:18:41,318 INFO Camera 3: worker berhenti.
+2026-11-16 23:18:46,334 ERROR Camera 4: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:18:46,335 INFO Camera 4: worker berhenti.
+2026-11-16 23:18:51,367 ERROR Camera 5: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-16 23:18:51,368 INFO Camera 5: worker berhenti.
+2026-11-17 08:20:49,203 INFO Camera 6: batas akhir perekaman tercapai.
+2026-11-17 08:20:49,204 INFO Camera 2: batas akhir perekaman tercapai.
+2026-11-17 08:20:49,204 INFO Camera 5: batas akhir perekaman tercapai.
+2026-11-17 08:20:49,204 INFO Camera 3: batas akhir perekaman tercapai.
+2026-11-17 08:20:49,204 INFO Camera 4: batas akhir perekaman tercapai.
+2026-11-17 08:20:49,205 INFO Camera 1: batas akhir perekaman tercapai.
+2026-11-17 08:20:51,988 INFO Camera 2: stream terhubung (20.00 FPS).
+2026-11-17 08:20:57,017 ERROR Camera 6: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-17 08:21:02,050 ERROR Camera 1: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-17 08:21:07,060 ERROR Camera 5: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-17 08:21:12,083 ERROR Camera 4: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-17 08:21:14,651 INFO Camera 2: worker berhenti.
+2026-11-17 08:21:14,692 INFO Camera 4: worker berhenti.
+2026-11-17 08:21:17,087 ERROR Camera 6: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-17 08:21:17,088 INFO Camera 6: worker berhenti.
+2026-11-17 08:21:22,109 ERROR Camera 1: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-17 08:21:22,112 INFO Camera 1: worker berhenti.
+2026-11-17 08:21:27,138 ERROR Camera 5: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-17 08:21:27,139 INFO Camera 5: worker berhenti.
+2026-11-17 08:21:32,139 ERROR Camera 3: Tidak dapat membuka stream RTSP; mencoba kembali.
+2026-11-17 08:21:32,141 INFO Camera 3: worker berhenti.
+2026-11-17 08:29:18,772 INFO Camera 3: batas akhir perekaman tercapai.
+2026-11-17 08:29:18,808 INFO Camera 1: batas akhir perekaman tercapai.
+2026-11-17 08:29:18,809 INFO Camera 5: batas akhir perekaman tercapai.
+2026-11-17 08:29:18,809 INFO Camera 6: batas akhir perekaman tercapai.
+2026-11-17 08:29:18,810 INFO Camera 2: batas akhir perekaman tercapai.
+2026-11-17 08:29:18,811 INFO Camera 4: batas akhir perekaman tercapai.
+2026-11-17 08:29:19,315 ERROR Camera 5: Tidak dapat membuka kamera USB; mencoba kembali.
+2026-11-17 08:29:19,315 ERROR Camera 6: Tidak dapat membuka kamera USB; mencoba kembali.
+2026-11-17 08:29:19,315 ERROR Camera 2: Tidak dapat membuka kamera USB; mencoba kembali.
+2026-11-17 08:29:19,316 ERROR Camera 4: Tidak dapat membuka kamera USB; mencoba kembali.
+2026-11-17 08:29:19,317 ERROR Camera 3: Tidak dapat membuka kamera USB; mencoba kembali.
+2026-11-17 08:29:19,828 INFO Camera 1: kamera USB terhubung (30.00 FPS).
+2026-11-17 08:29:25,074 ERROR Camera 4: Tidak dapat membuka kamera USB; mencoba kembali.
+2026-11-17 08:29:25,074 ERROR Camera 5: Tidak dapat membuka kamera USB; mencoba kembali.
+2026-11-17 08:29:25,074 ERROR Camera 2: Tidak dapat membuka kamera USB; mencoba kembali.
+2026-11-17 08:29:25,074 ERROR Camera 3: Tidak dapat membuka kamera USB; mencoba kembali.
+2026-11-17 08:29:25,074 ERROR Camera 6: Tidak dapat membuka kamera USB; mencoba kembali.
+2026-11-17 08:29:25,188 INFO Camera 3: worker berhenti.
+2026-11-17 08:29:25,188 INFO Camera 2: worker berhenti.
+2026-11-17 08:29:25,188 INFO Camera 5: worker berhenti.
+2026-11-17 08:29:25,188 INFO Camera 6: worker berhenti.
+2026-11-17 08:29:25,188 INFO Camera 4: worker berhenti.
+2026-11-17 08:29:25,675 INFO Camera 1: worker berhenti.
+2026-11-17 08:32:07,191 INFO Camera 4: batas akhir perekaman tercapai.
+2026-11-17 08:32:07,193 INFO Camera 5: batas akhir perekaman tercapai.
+2026-11-17 08:32:07,193 INFO Camera 3: batas akhir perekaman tercapai.
+2026-11-17 08:32:07,193 INFO Camera 6: batas akhir perekaman tercapai.
+2026-11-17 08:32:07,193 INFO Camera 2: batas akhir perekaman tercapai.
+2026-11-17 08:32:07,193 INFO Camera 1: batas akhir perekaman tercapai.
+2026-11-17 08:32:07,624 ERROR Camera 6: Tidak dapat membuka kamera USB; mencoba kembali.
+2026-11-17 08:32:07,624 ERROR Camera 2: Tidak dapat membuka kamera USB; mencoba kembali.
+2026-11-17 08:32:07,624 ERROR Camera 4: Tidak dapat membuka kamera USB; mencoba kembali.
+2026-11-17 08:32:07,624 ERROR Camera 5: Tidak dapat membuka kamera USB; mencoba kembali.
+2026-11-17 08:32:07,624 ERROR Camera 3: Tidak dapat membuka kamera USB; mencoba kembali.
+2026-11-17 08:32:07,945 INFO Camera 1: kamera USB terhubung (30.00 FPS).
+2026-11-17 08:32:08,926 INFO Camera 5: worker berhenti.
+2026-11-17 08:32:08,926 INFO Camera 6: worker berhenti.
+2026-11-17 08:32:08,926 INFO Camera 2: worker berhenti.
+2026-11-17 08:32:08,926 INFO Camera 4: worker berhenti.
+2026-11-17 08:32:08,926 INFO Camera 3: worker berhenti.
+2026-11-17 08:32:09,479 INFO Camera 1: worker berhenti.
+2026-11-17 08:40:36,838 INFO Camera 1: kamera USB terhubung (30.00 FPS).
+2026-11-17 08:40:37,184 INFO Camera 1: mulai merekam D:\Rudi\Data Acquisition Application\USB camera\output\camera_1_20261117_084037_178250.avi
+2026-11-17 08:40:39,527 INFO Camera 1: file video ditutup.
+2026-11-17 08:40:39,963 INFO Camera 1: worker berhenti.
+2026-11-17 08:41:42,317 ERROR Camera 6: Tidak dapat membuka kamera USB; mencoba kembali.
+2026-11-17 08:41:42,317 ERROR Camera 3: Tidak dapat membuka kamera USB; mencoba kembali.
+2026-11-17 08:41:42,317 ERROR Camera 2: Tidak dapat membuka kamera USB; mencoba kembali.
+2026-11-17 08:41:42,318 ERROR Camera 4: Tidak dapat membuka kamera USB; mencoba kembali.
+2026-11-17 08:41:42,318 ERROR Camera 5: Tidak dapat membuka kamera USB; mencoba kembali.
+2026-11-17 08:41:42,922 INFO Camera 1: kamera USB terhubung (30.00 FPS).
+2026-11-17 08:41:43,507 INFO Camera 1: mulai merekam D:\Rudi\Data Acquisition Application\USB camera\output\camera_1_20261117_084143_505884.avi
+2026-11-17 08:41:47,945 ERROR Camera 4: Tidak dapat membuka kamera USB; mencoba kembali.
+2026-11-17 08:41:47,945 ERROR Camera 2: Tidak dapat membuka kamera USB; mencoba kembali.
+2026-11-17 08:41:47,946 ERROR Camera 5: Tidak dapat membuka kamera USB; mencoba kembali.
+2026-11-17 08:41:47,946 ERROR Camera 6: Tidak dapat membuka kamera USB; mencoba kembali.
+2026-11-17 08:41:47,946 ERROR Camera 3: Tidak dapat membuka kamera USB; mencoba kembali.
+2026-11-17 08:41:50,690 INFO Camera 1: file video ditutup.
+2026-11-17 08:41:50,735 INFO Camera 3: worker berhenti.
+2026-11-17 08:41:50,735 INFO Camera 5: worker berhenti.
+2026-11-17 08:41:50,735 INFO Camera 4: worker berhenti.
+2026-11-17 08:41:50,735 INFO Camera 6: worker berhenti.
+2026-11-17 08:41:50,735 INFO Camera 2: worker berhenti.
+2026-11-17 08:41:51,233 INFO Camera 1: worker berhenti.

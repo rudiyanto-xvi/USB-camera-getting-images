@@ -1,0 +1,35 @@
+_pycache__/
+*.pyc
+build/
+licenses/
+*.lic
+*.pem
+USB_Camera_Data_Acquisition.egg-info
+output/
+*.avi
+*.mp4
+
+# Backup ZIP
+*.zip
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+
+# Log files
+*.log
+
+# Temporary files
+*.tmp
+
+# Error files
+*.err
